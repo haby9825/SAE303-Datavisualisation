@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>data</title>
+<link href="style.css" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.8.2/chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.8.1/math.js"></script>
+</head>
+<body>
+<nav>
+<div class="na">
+    <a href="artistique.html" class="art">Artistique</a> 
+    <div class="info" onclick="togglePanel()">i</div>
+  <div class="up">
+    <button class="card card1">
+      <div id="nav" onclick="goToScreen(0)">Accueil</div>
+    </button>
+    <button class="card card2">
+      <div id="nav" onclick="goToScreen(2)">Chaines</div>
+    </button>
+  </div>
+  <div class="down">
+    <button class="card card3">
+      <div id="nav" onclick="goToScreen(1)">Genres</div>
+    </button>
+    <button class="card card4">
+      <div id="nav" onclick="goToScreen(3)">Corrélation</div>
+    </button>
+  </div>
+</div>
+
+</nav>
+<main>
+<div class="analysis-overlay" id="analysisPanel">
+    <button onclick="togglePanel()">compris</button>
+    <h2>Analyse</h2>
+    <div id="analysisContent"></div>
+</div>
+<div class="screen active" id="s0">
+    <h1 class="home-title">Statistiques Temps de Parole</h1>
+    <div class="stats-container" id="statsContainer">
+    </div>
+</div> 
+<div class="screen" id="s1">
+    <section>
+        <h1>Temps de parole par genre de programme</h1>
+            <div class="chart_mode">
+            <button class="mode" onclick="changerModeGenre('hours')">HEURES</button>
+            <button class="mode" onclick="changerModeGenre('percent')">%</button>
+        </div>
+        <canvas id="cg"></canvas>
+    </section>
+</div>
+
+<div class="screen" id="s2">
+    <section>
+        <h1>Temps de parole par chaine</h1>
+        <div class="chart_mode">
+            <select class="mode" id="media" onchange="loadC()">
+                <option value="tv">TV</option>
+                <option value="radio">Radio</option>
+            </select>
+            <button class="mode" onclick="changerModeChaines('hours')">HEURES</button>
+            <button class="mode" onclick="changerModeChaines('percent')">%</button>
+        </div>
+        <canvas id="cc"></canvas>
+    </section>
+</div>
+
+<div class="screen" id="s3">
+    <section>
+        <h1>La popularité des chaines influe-t-elle sur la représentation de la femme à la TV ?</h1>
+        <canvas id="corrChart"></canvas>
+    </section>
+</div>
+</main>
+
+<script>
+let dataGenre = [];
+let dataChaines = [];
+let chartGenre;
+let chartChaines;
+let chartCorr;
+let modeGenre = 'hours';
+let modeChaines = 'hours';
+let currentScreen = 0;
+const analyses = {
+    0: "<br><br>Ces representations permettent de comprendre la répartition du temps de parole et les inégalités persistantes entre hommes et femmes dans les médias.<br><br>Source : <br>Institut national de l'audiovisuel INA<br> Centre national du cinéma et de l'image animée",
+    
+    2:"<br><br>Les données montrent un déséquilibre clair en faveur des hommes aussi bien à la télévision qu'à la radio. <br><br>Sur la plupart des chaînes, le temps de parole des hommes est nettement supérieur à celui des femmes.<br><br>À la télévision, l'écart est très prononcé avec BFMTV où les hommes ont presque deux fois plus de temps de parole mais aussi sur L'Équipe où la différence est encore plus importante. <br><br>À l'inverse, certaines chaînes s'en approchent beaucoup plus comme 6ter qui est quasiment à parité et France 4 qui reste l'une des rares chaînes où les femmes ont  plus de temps de parole que les hommes.<br><br>À la radio, les écarts sont souvent plus marqués. Sur RMC, le temps de parole masculin est environ trois fois plus élevé. France Info et Europe 1 affichent également un déséquilibre important avec 50 à 70 % de temps de parole en plus pour les hommes.<br><br>Globalement, ces chiffres confirment une inégalité persistante dans la prise de parole médiatique.",
+    
+    1:"<br><br>Les formats qui génèrent un temps de parole  plus importants sont également ceux qui présentent les déséquilibres les plus flagrants.<br><br>C'est particulièrement le cas des journaux d'information et des magazines d'actualité où les hommes disposent fréquemment d'un temps de parole proche du double de celui accordé aux femmes.<br><br>Les émissions de divertissement suivent la même tendance : un volume global élevé mais une majorité masculine constante.<br><br>À l'inverse, les magazines d'information générale et les programmes musicaux accordent une place plus importante aux femmes qui interviennent plus fréquemment que dans les autres catégories sans pour autant parvenir à une répartition équilibrée.<br><br>Le sport constitue le genre le plus inégalitaire avec une présence féminine extrêmement réduite.<br><br>En conclusion, ces observations confirment que les inégalités d'accès à la parole ne se limitent pas à certaines chaînes mais bien à l'ensemble des genres de programmes",
+    
+    3:"<br><br>Nous avons pu analyser 19 des chaînes de TV et se poser la question : <br><br>La renommée d'une chaîne a-t-elle un impact sur le respect de la parité homme/femme à l'antenne ?<br><br>La popularité influence peu : les grosses chaînes respectent globalement mieux la parité mais il n'y a pas de corrélation forte et la parité n'est atteinte nulle part de façon massive.<br><br>Les chaînes généralistes et à forte audience comme TF1, France 2 ou M6 affichent souvent des taux de temps de parole féminin plus élevés que les chaînes spécialisées en info continue ou en sport mais on reste loin d'une vraie égalité. <br><br>Le vrai facteur est le type de programmes plutôt que la taille d'audience.<br><br>Temps de parole : Institut national de l'audiovisuel INA<br><br>Taux d'audience : Centre national du cinéma et de l'image animée",
+};
+
+$(document).ready(() => {
+    $.ajax({
+        url: 'https://www.data.gouv.fr/api/1/datasets/r/cb2f0bb0-59e3-48ff-9382-0e7f47adaa91',
+        dataType: 'text',
+        success: function(data) {
+            dataGenre = parseCSV(data);
+            drawG();
+            calculateAndDisplayStats();
+        }
+    });
+    loadC();
+    loadCorr();
+    updateAnalysis();
+});
+
+function calculateAndDisplayStats() {
+    const femmesHeures = dataGenre.map(r => Number(r.women_speech_duration_2020) / 3600);
+    const hommesHeures = dataGenre.map(r => Number(r.men_speech_duration_2020) / 3600);
+    const moyenneFemmes = math.mean(femmesHeures);
+    const moyenneHommes = math.mean(hommesHeures);
+    const varianceFemmes = math.variance(femmesHeures);
+    const varianceHommes = math.variance(hommesHeures);
+    const container = $('#statsContainer');
+    const html = `<br>
+        <div class="stats-grid">
+            <div class="stat-card femmes">
+                <div>
+                    <h2>Femmes</h2>
+                    <div class="stat-label">Moyenne du temps de parole</div>
+                    <div class="stat-value">${moyenneFemmes.toFixed(1)}h</div>
+                    <div class="stat-detail">
+                        Variance : ${varianceFemmes.toFixed(0)}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card hommes">
+                <div>
+                    <h2>Hommes</h2>
+                    <div class="stat-label">Moyenne du temps de parole</div>
+                    <div class="stat-value">${moyenneHommes.toFixed(1)}h</div>
+                    <div class="stat-detail">
+                        Variance : ${varianceHommes.toFixed(0)}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    container.html(html);
+}
+
+function goToScreen(index) {
+    if (currentScreen === index) return;
+    const $current = $('#s' + currentScreen);
+    const $next = $('#s' + index);
+    $current.animate({
+        scaleY: 0.001,
+        opacity: 0
+    }, {
+        duration: 200,
+        easing: 'swing',
+        step: function(now, fx) {
+            if (fx.prop === 'scaleY') {
+                $(this).css('transform', 'scaleY(' + now + ')');
+            }
+        },
+        complete: function() {
+            $(this).removeClass('active').css({
+                'visibility': 'hidden',
+                'transform': ''
+            });
+            $next.css({
+                'visibility': 'visible',
+                'transform': 'scaleY(0.001)',
+                'opacity': 0
+            }).addClass('active');
+            
+            $next.animate({
+                scaleY: 1,
+                opacity: 1
+            }, {
+                duration: 200,
+                easing: 'swing',
+                step: function(now, fx) {
+                    if (fx.prop === 'scaleY') {
+                        $(this).css('transform', 'scaleY(' + now + ')');
+                    }
+                },
+                complete: function() {
+                    $(this).css('transform', '');
+                }
+            });
+        }
+    });
+    currentScreen = index;
+    updateAnalysis();
+}
+
+function updateAnalysis() {
+    $('#analysisContent').html(analyses[currentScreen]);
+}
+
+function togglePanel() {
+    $('#analysisPanel').toggleClass('open');
+}
+
+function parseCSV(csv) {
+    let lines = csv.split('\n');
+    let headers = lines[0].split(',');
+    let result = [];
+    for (let i = 1; i < lines.length; i++) {
+        if (lines[i].trim() === '') continue;
+        let values = lines[i].split(',');
+        let obj = {};
+        for (let j = 0; j < headers.length; j++) {
+            obj[headers[j].trim()] = values[j].trim();
+        }
+        result.push(obj);
+    }
+    return result;
+}
+
+function drawG() {
+    if (chartGenre) chartGenre.destroy();
+    let f = dataGenre.map(r => Number(r.women_speech_duration_2020) / 3600);
+    let h = dataGenre.map(r => Number(r.men_speech_duration_2020) / 3600);
+    let isPercent = (modeGenre==='percent');
+    chartGenre = new Chart('cg', {
+        type: 'bar',
+        data: {
+            labels: dataGenre.map(r => r.genre.toUpperCase()),
+            datasets: [
+                { label: 'FEMMES', 
+                    data: f.map((v, i) => isPercent ? (v / (v + h[i]) * 100) : v), 
+                    backgroundColor: '#4db6ac',
+                    borderColor:'#3c948b',
+                    borderRadius: 10,
+                    borderWidth: 3,
+                },
+                { label: 'HOMMES', 
+                    data: h.map((v, i) => isPercent ? (v / (v + f[i]) * 100) : v), 
+                    backgroundColor: '#ff8a80',
+                    borderColor:'#ff5b4d',
+                    borderRadius: 10,
+                    borderWidth: 3,
+                }
+            ]
+        },
+        options: { 
+            // maintainAspectRatio: false,
+            scales: { 
+                y: { 
+                    max: isPercent ? 100 : null
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            if (isPercent) {
+                                return `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}%`;
+                            }
+                            let totalMinutes = ctx.raw * 60;
+                            let hours = Math.floor(totalMinutes / 60);
+                            let minutes = Math.floor(totalMinutes % 60);
+                            return `${ctx.dataset.label}: ${hours}h ${minutes}min`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function loadC() {
+    $.ajax({
+        url: 'https://www.data.gouv.fr/api/1/datasets/r/756365eb-a8ae-42b1-8345-76fda5dde110',
+        dataType: 'text',
+        success: function(data) {
+            dataChaines = parseCSV(data).filter(x => x.media === $('#media').val()).slice(0, 25);
+            drawC();
+        }
+    });
+}
+
+function drawC() {
+    if (chartChaines) chartChaines.destroy();
+    let f = dataChaines.map(r => Number(r.women_speech_duration_2020) / 3600);
+    let h = dataChaines.map(r => Number(r.men_speech_duration_2020) / 3600);
+    let isPercent = (modeChaines === 'percent');
+    chartChaines = new Chart('cc', {
+        type: 'bar',
+        data: {
+            labels: dataChaines.map(r => r.Editeur.toUpperCase()),
+            datasets: [
+                { label: 'FEMMES', 
+                    data: f.map((v, i) => isPercent ? (v / (v + h[i]) * 100) : v), 
+                    backgroundColor: '#4db6ac',
+                    borderColor:'#3c948b',
+                    borderWidth: 3,
+                    borderRadius: 5,
+                },
+                { label: 'HOMMES', 
+                    data: h.map((v, i) => isPercent ? (v / (v + f[i]) * 100) : v), 
+                    backgroundColor: '#ff8a80',
+                    borderRadius: 5,
+                    borderWidth: 3,
+                    borderColor:'#ff5b4d',
+                }
+            ]
+        },
+        options: { 
+            // maintainAspectRatio: false,
+            scales: {
+                y: {
+                    max: isPercent ? 100 : null
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            if (isPercent) {
+                                return `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}%`;
+                            }
+                            let totalMinutes = ctx.raw * 60;
+                            let hours = Math.floor(totalMinutes / 60);
+                            let minutes = Math.floor(totalMinutes % 60);
+                            return `${ctx.dataset.label}: ${hours}h ${minutes}min`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function loadCorr() {
+    const finalData = [
+        {label: 'TF1', x: 19.2, y: 37.71},
+        {label: 'FRANCE 2', x: 14.1, y: 43.69},
+        {label: 'FRANCE 3', x: 9.4, y: 42.9},
+        {label: 'M6', x: 9.0, y: 46.65},
+        {label: 'FRANCE 5', x: 3.5, y: 47.23},
+        {label: 'BFMTV', x: 2.9, y: 34.34},
+        {label: 'C8', x: 2.6, y: 36.42},
+        {label: 'W9', x: 2.6, y: 35.12},
+        {label: 'TMC', x: 3.0, y: 21.33},
+        {label: 'TFX', x: 1.6, y: 46.42},
+        {label: 'NRJ12', x: 1.3, y: 29.02},
+        {label: 'FRANCE 4', x: 1.2, y: 60.05},
+        {label: 'CANAL+', x: 1.2, y: 27.02},
+        {label: 'CNEWS', x: 1.4, y: 27.36},
+        {label: "L'EQUIPE", x: 1.3, y: 13.01},
+        {label: '6TER', x: 1.7, y: 47.97},
+        {label: 'RMC STORY', x: 1.5, y: 23.62},
+        {label: 'RMC DÉCOUVERTE', x: 2.3, y: 28.63},
+        {label: 'CHÉRIE 25', x: 1.1, y: 41.09},
+        {label: 'LCI', x: 1.2, y: 33.53},
+        {label: 'FRANCEINFO', x: 0.7, y: 40.34}
+    ];
+
+    drawCorr(finalData);
+}
+
+function drawCorr(dataPoints) {
+    if (chartCorr) chartCorr.destroy();
+    const colors = [
+        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', 
+        '#FF9F40', '#C9CBCF', '#4D5360', '#8BC34A', '#E91E63',
+        '#00BCD4', '#FF5722', '#607D8B', '#795548', '#673AB7'
+    ];
+
+    chartCorr = new Chart('corrChart', {
+        type: 'bubble', 
+        data: {
+            datasets: dataPoints.map((p, index) => ({
+                label: p.label,
+                data: [{
+                    x: p.x, 
+                    y: p.y, 
+                    r: p.x * 2 + 5 
+                }],
+                backgroundColor: colors[index % colors.length] + 'BB',
+                borderColor: colors[index % colors.length],
+                borderWidth: 2
+            }))
+        },
+        options: {
+            // maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'right',
+                    labels: { 
+                        boxWidth: 10, 
+                        font: { 
+                            size: 10 
+                        } 
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ${ctx.dataset.label} : Aud. ${ctx.raw.x}% | Femmes ${ctx.raw.y}%`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: { 
+                    display: true, 
+                    text: 'PART D\'AUDIENCE (%)', 
+                    font: { weight: 'bold' } },
+                    min: 0,
+                    max: 25
+                },
+                y: {
+                    title: { 
+                        display: true, 
+                        text: 'TAUX DE FEMMES (%)', 
+                        font: { weight: 'bold' } },
+                    min: 0,
+                    max: 70,
+                    grid: {
+                        color: (context) => context.tick.value === 50 ? '#1e1e1e' : '#f0f0f0',
+                        lineWidth: (context) => context.tick.value === 50 ? 2 : 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+function changerModeGenre(mode) {
+    modeGenre = mode;
+    drawG();
+}
+
+function changerModeChaines(mode) {
+    modeChaines = mode;
+    drawC();
+}
+</script>
+</body>
+</html>
