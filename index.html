@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,27 +13,30 @@
 </head>
 <body>
 <nav>
-<div class="na">
-    <a href="artistique.html" class="art">Artistique</a> 
-    <div class="info" onclick="togglePanel()">i</div>
-  <div class="up">
-    <button class="card card1">
-      <div id="nav" onclick="goToScreen(0)">Accueil</div>
-    </button>
-    <button class="card card2">
-      <div id="nav" onclick="goToScreen(2)">Chaines</div>
-    </button>
+  <div class="na">
+    <div class="info" onclick="togglePanel()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info-icon lucide-info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
+    
+    <div class="art" onclick="goToScreen('art')"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-palette-icon lucide-palette"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></div>
+    
+    <div class="nav-buttons">
+      <div class="up">
+        <button class="card card1">
+          <div onclick="goToScreen(0)">Accueil</div>
+        </button>
+        <button class="card card2">
+          <div onclick="goToScreen(2)">Chaînes</div>
+        </button>
+      </div>
+      <div class="down">
+        <button class="card card3">
+          <div onclick="goToScreen(1)">Genres</div>
+        </button>
+        <button class="card card4">
+          <div onclick="goToScreen(3)">Corrélation</div>
+        </button>
+      </div>
+    </div>
   </div>
-  <div class="down">
-    <button class="card card3">
-      <div id="nav" onclick="goToScreen(1)">Genres</div>
-    </button>
-    <button class="card card4">
-      <div id="nav" onclick="goToScreen(3)">Corrélation</div>
-    </button>
-  </div>
-</div>
-
 </nav>
 <main>
 <div class="analysis-overlay" id="analysisPanel">
@@ -79,6 +81,10 @@
         <canvas id="corrChart"></canvas>
     </section>
 </div>
+
+<div class="screen" id="sart">
+    <img src="data.png" class="art-image">
+</div>
 </main>
 
 <script>
@@ -98,6 +104,8 @@ const analyses = {
     1:"<br><br>Les formats qui génèrent un temps de parole  plus importants sont également ceux qui présentent les déséquilibres les plus flagrants.<br><br>C'est particulièrement le cas des journaux d'information et des magazines d'actualité où les hommes disposent fréquemment d'un temps de parole proche du double de celui accordé aux femmes.<br><br>Les émissions de divertissement suivent la même tendance : un volume global élevé mais une majorité masculine constante.<br><br>À l'inverse, les magazines d'information générale et les programmes musicaux accordent une place plus importante aux femmes qui interviennent plus fréquemment que dans les autres catégories sans pour autant parvenir à une répartition équilibrée.<br><br>Le sport constitue le genre le plus inégalitaire avec une présence féminine extrêmement réduite.<br><br>En conclusion, ces observations confirment que les inégalités d'accès à la parole ne se limitent pas à certaines chaînes mais bien à l'ensemble des genres de programmes",
     
     3:"<br><br>Nous avons pu analyser 19 des chaînes de TV et se poser la question : <br><br>La renommée d'une chaîne a-t-elle un impact sur le respect de la parité homme/femme à l'antenne ?<br><br>La popularité influence peu : les grosses chaînes respectent globalement mieux la parité mais il n'y a pas de corrélation forte et la parité n'est atteinte nulle part de façon massive.<br><br>Les chaînes généralistes et à forte audience comme TF1, France 2 ou M6 affichent souvent des taux de temps de parole féminin plus élevés que les chaînes spécialisées en info continue ou en sport mais on reste loin d'une vraie égalité. <br><br>Le vrai facteur est le type de programmes plutôt que la taille d'audience.<br><br>Temps de parole : Institut national de l'audiovisuel INA<br><br>Taux d'audience : Centre national du cinéma et de l'image animée",
+    
+    'art': ""
 };
 
 $(document).ready(() => {
@@ -153,7 +161,7 @@ function calculateAndDisplayStats() {
 
 function goToScreen(index) {
     if (currentScreen === index) return;
-    const $current = $('#s' + currentScreen);
+    const $current = $('.screen.active')
     const $next = $('#s' + index);
     $current.animate({
         scaleY: 0.001,
@@ -197,6 +205,20 @@ function goToScreen(index) {
     currentScreen = index;
     updateAnalysis();
 }
+
+$('#sart').on('mousemove', function(e) {
+        const $container = $(this);
+        const $img = $container.find('.art-image'); 
+        const containerHeight = $container.height();
+        const imgHeight = $img.height();
+        if (imgHeight > containerHeight) {
+            const offset = $container.offset();
+            const mouseRelativeY = e.pageY - offset.top;
+            const percentage = mouseRelativeY / containerHeight;
+            const moveY = (imgHeight - containerHeight) * percentage;
+            $img.css('transform', 'translateY(' + (-moveY) + 'px)');
+        }
+    });
 
 function updateAnalysis() {
     $('#analysisContent').html(analyses[currentScreen]);
