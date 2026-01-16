@@ -31,11 +31,13 @@ nav {
     background: linear-gradient(135deg, #040404 0%, #2A2B2A  100%);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 10px;
+    padding: 20px 10px;
     position: relative;
-    clip-path: polygon(0 0, 85% -0, 100% 100%,0% 100%);
+    clip-path: polygon(0 0, 85% 0, 100% 100%, 0% 100%);
+    height: 100%;
+    justify-content: space-between;
 }
+
 /*#nav  {*/
 /*    font-size: 32px;*/
 /*    color:#fff;*/
@@ -91,6 +93,17 @@ main {
     visibility: visible;
 }
 
+.art-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    position: absolute; 
+    top: 0;
+    left: 0;
+    transition: transform 0.1s ease-out; 
+    pointer-events: none; 
+}  
+    
 .section {
     border: 4px solid ;
     border-radius: 20px;
@@ -242,98 +255,113 @@ main {
 
 
 .na {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
 }
 
 .up,
 .down {
-  display: flex;
-  flex-direction: row;
-  gap: 0.75em;
+    display: flex;
+    flex-direction: row;
+    gap: 0.75em;
 }
 
 .card {
-  width: 90px;
-  height: 90px;
-  background: white;
-  border-radius: 5px;
-  border: 3px solid #000;
-  transition: all 0.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight:bold;
+    width: 90px;
+    height: 90px;
+    background: white;
+    border-radius: 5px;
+    border: 3px solid #000;
+    transition: all 0.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
 }
 
 .card1 {
-  border-radius: 90px 5px 5px 5px;
-  padding-top: 12px;
-  padding-left: 12px;
+    border-radius: 90px 5px 5px 5px;
+    padding-top: 12px;
+    padding-left: 12px;
 }
 
 .card2 {
-  border-radius: 5px 90px 5px 5px;
-  padding-top: 12px;
-  padding-right: 12px;
+    border-radius: 5px 90px 5px 5px;
+    padding-top: 12px;
+    padding-right: 12px;
 }
 
 .card3 {
-  border-radius: 5px 5px 5px 90px;
-  padding-bottom: 10px;
-  padding-left: 12px;
+    border-radius: 5px 5px 5px 90px;
+    padding-bottom: 10px;
+    padding-left: 12px;
 }
 
 .card4 {
-  border-radius: 5px 5px 90px 5px;
-  padding-bottom: 12px;
-  padding-right: 12px;
+    border-radius: 5px 5px 90px 5px;
+    padding-bottom: 12px;
+    padding-right: 12px;
 }
 
 .card:hover {
-  cursor: pointer;
-  transform: translate(-2px, -2px);
+    transform: translate(-2px, -2px);
 }
 
 .card1:hover {
-  background-color: #fd1d1d;
+    background-color: #fd1d1d;
 }
+
 .card2:hover {
-  background-color: #24a0ed;
+    background-color: #24a0ed;
 }
+
 .card3:hover {
-  background-color: #f7b733;
+    background-color: #f7b733;
 }
+
 .card4:hover {
-  background-color: #4cd137;
+    background-color: #4cd137;
 }
 
 
 .art {
-  width: 90px;
-  height: 90px;
-  background: #fff;
-  color:#000;
-  border-radius: 90px;
-  border: 3px solid #000;
-  font-weight:bold;
-  position:absolute;
-  top:10px;
+    position: absolute;
+    top: 20px;
+    right: 50px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #9b59b6 0%, #5e2e70 100%);
+    color: #fff;
+    border-radius: 50%;
+    border: 3px solid #000;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: 0.3s;
 }
+
 .art:hover {
-  cursor: pointer;
-  transform: translate(-2px, -2px);
+    cursor: pointer;
+    transform: translate(2px, -2px);
+    background: linear-gradient(135deg, #8e44ad 0%, #4a245d 100%);
 }
 
 .info {
     position: absolute;
-    bottom: 20px;
-    right: 20px;
+    top: 20px;
+    left: 20px;
     width: 60px;
     height: 60px;
     background: #fff;
-    font-weight:bold;
+    font-weight: bold;
     border: 3px solid #000;
     border-radius: 50%;
     display: flex;
@@ -348,4 +376,14 @@ main {
     /*transform: scale(1.2) rotate(20deg);*/
       cursor: pointer;
   transform: translate(-2px, -2px);
+}
+
+.nav-buttons {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
 }
